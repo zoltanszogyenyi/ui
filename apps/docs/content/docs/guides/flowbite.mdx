@@ -1,0 +1,107 @@
+---
+title: Use Flowbite Components
+description: Add a Flowbite accordion to your page and let people keep several answers open.
+---
+
+Let's add a Flowbite accordion to a page of frequently asked questions. First, try the [Accordion](/docs/web-components/components/accordion) from UI SDK that Flowbite uses.
+
+<ComponentExample
+  name="accordion/basic"
+  caption="Press “What is your return policy?” to open its answer. The shipping answer closes. Press the same question again to close it."
+  hideCode={true}
+/>
+
+[Flowbite's open-source components](https://flowbite.com/docs/getting-started/ui-sdk/) come with a **UI SDK** tab. It gives you the same behavior with Flowbite's Tailwind CSS classes already in place.
+
+<Steps>
+
+## Install
+
+We'll use a Vite project where `index.html` loads `src/main.js`. If you haven't set up Tailwind CSS and Flowbite yet, follow the [Flowbite quickstart](https://flowbite.com/docs/getting-started/quickstart/).
+
+Start by installing `@ui-sdk/core` and the web components.
+
+```bash
+npm add @ui-sdk/core @ui-sdk/web
+```
+
+Add `@layer ui-sdk;` before the Tailwind import so Flowbite's utility classes take precedence. Keep the rest of your Flowbite setup below these lines.
+
+```css title="src/style.css" {1}
+@layer ui-sdk;
+@import "tailwindcss";
+```
+
+## Copy the Accordion
+
+On Flowbite's [Default accordion](https://flowbite.com/docs/components/accordion/#default-accordion), choose **UI SDK** above the code. Copy the whole `<ui-accordion>` element into the body of `index.html`.
+
+Now import the accordion in `src/main.js`.
+
+```js title="src/main.js"
+import "./style.css"
+import "@ui-sdk/web/accordion"
+```
+
+That one import registers the accordion and all its parts. You can skip `initAccordions()` from the **JavaScript** tab.
+
+Open your page. The first answer starts open because `default-value="flowbite"` matches the first item's `value`.
+
+Try it with the keyboard. Tab to **Is there a Figma file available?** and press Enter. The second answer opens and the first one closes.
+
+The button changes color too. While the answer is open, UI SDK puts `data-open` on the button, so Flowbite's `data-open:bg-neutral-secondary-medium` class applies.
+
+## Keep Several Answers Open
+
+To let people compare answers, add `multiple` to the opening `<ui-accordion>` tag. Leave the items inside it as they are.
+
+```html title="index.html" {5}
+<ui-accordion
+  id="agentic-accordion-collapse"
+  aria-label="Default accordion"
+  default-value="flowbite"
+  multiple
+  keep-mounted
+  class="rounded-base border-default shadow-xs block overflow-hidden border"
+>
+  …
+</ui-accordion>
+```
+
+Reload and open the second answer again. Both answers stay open. Press Space to close the second one.
+
+## Open an Answer with an Agent
+
+Flowbite's example also includes the [agent bridge](/docs/agents/connect-an-agent). Let's try it by having the bridge open the second answer when the page loads.
+
+```js title="src/main.js" {2,5-8}
+import "./style.css"
+import { createAgent } from "@ui-sdk/web/agent"
+import "@ui-sdk/web/accordion"
+
+const agent = createAgent()
+await agent.act({
+  steps: [{ ref: "Default accordion", action: "open", args: ["figma"] }],
+})
+```
+
+Reload the page. The first answer still starts open. The bridge finds the accordion by its `aria-label`, **Default accordion**, and opens the item with `value="figma"`.
+
+</Steps>
+
+## Next
+
+When you copy another component, check the **UI SDK** tab for any extra JavaScript it needs. For example, [Flowbite's tabs](https://flowbite.com/docs/components/tabs/) include a function that updates the classes on the selected tab.
+
+<Cards>
+  <Card
+    title="Accordion"
+    href="/docs/web-components/components/accordion"
+    description="Choose which answers start open and listen for changes."
+  />
+  <Card
+    title="Styling and Animation"
+    href="/docs/web-components/styling-and-animation"
+    description="Use Tailwind classes to style each part as its state changes."
+  />
+</Cards>
